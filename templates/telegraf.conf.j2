@@ -28,7 +28,7 @@
     quiet = {{ telegraf_agent_quiet | lower }}
 {% endif %}
 {% if telegraf_agent_version is version_compare('1.1', '>=') %}
-{% if ansible_os_family == "Windows" %}
+{% if ansible_facts['os_family'] == "Windows" %}
     logfile = "{{ telegraf_win_logfile }}"
     logfile_rotation_interval = "{{ telegraf_win_logfile_rotation_interval }}"
     logfile_rotation_max_size = "{{ telegraf_win_logfile_rotation_max_size }}"
@@ -38,6 +38,17 @@
 {% endif %}
     omit_hostname = {{ telegraf_agent_omit_hostname | lower }}
 {% endif %}
+
+###############################################################################
+#                               SECRETSTORES                                  #
+###############################################################################
+
+{% for item in telegraf_secretstores %}
+[[secretstores.{{ item.type }}]]
+{% for items in item.config %}
+    {{ items }}
+{% endfor %}
+{% endfor %}
 
 ###############################################################################
 #                                  OUTPUTS                                    #
